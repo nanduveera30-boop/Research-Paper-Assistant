@@ -3,17 +3,65 @@ repos:
     rev: v0.12.10
     hooks:
       - id: ruff
+        args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.17.1
     hooks:
       - id: mypy
+        additional_dependencies: [types-requests, types-PyYAML]
+
+  - repo: https://github.com/pylint-dev/pylint
+    rev: v3.2.7
+    hooks:
+      - id: pylint
+        args: [--rcfile=pyproject.toml]
+        exclude: tests/
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+        args: [--config=pyproject.toml]
+        additional_dependencies: [flake8-bugbear, flake8-simplify]
+
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.8.3
+    hooks:
+      - id: bandit
+        args: [--configfile=pyproject.toml]
+        exclude: tests/
+
+  - repo: https://github.com/jendrikseipp/vulture
+    rev: v2.14
+    hooks:
+      - id: vulture
+        args: [--min-confidence, "80"]
+        exclude: tests/
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pypa/pip-audit
+    rev: v2.9.4
+    hooks:
+      - id: pip-audit
+        name: dependency-audit
 
   - repo: local
     hooks:
       - id: pytest
         name: pytest
-        entry: pytest
+        entry: pytest --cov --cov-fail-under=80
         language: system
         pass_filenames: false
+        always_run: true
+
+      - id: pyupgrade
+        name: pyupgrade
+        entry: pyupgrade --py311-plus
+        language: system
+        files: \.py$

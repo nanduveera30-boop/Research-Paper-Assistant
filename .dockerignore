@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.git/
+.gitignore
+vectorstore/
+data/
+*.pdf
+.env
+.venv/

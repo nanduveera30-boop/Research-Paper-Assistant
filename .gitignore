@@ -2,4 +2,12 @@
 __pycache__/
 vectorstore/
 *.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+data/
+*.pdf
 .env
+.coverage
+coverage.xml
+htmlcov/

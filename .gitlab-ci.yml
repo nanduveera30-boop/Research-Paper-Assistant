@@ -1,0 +1,106 @@
+image: python:3.11-slim
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PRE_COMMIT_HOME: "$CI_PROJECT_DIR/.cache/pre-commit"
+
+cache:
+  paths:
+    - .cache/pip
+    - .cache/pre-commit
+    - venv/
+
+before_script:
+  - python --version
+  - pip install --upgrade pip
+  - pip install -r requirements.txt
+  - pip install pylint flake8 bandit vulture semgrep pyupgrade pip-audit pytest pytest-cov
+  - pip install pre-commit
+  - pre-commit install
+
+stages:
+  - lint
+  - type-check
+  - security
+  - quality
+  - test
+  - build
+
+ruff-lint:
+  stage: lint
+  script:
+    - ruff check . --output-format=gitlab
+  artifacts:
+    reports:
+      codequality: gl-codequality.json
+
+ruff-format:
+  stage: lint
+  script:
+    - ruff format --check .
+
+pylint:
+  stage: lint
+  script:
+    - pylint app.py lightweight_qa.py utils/ --rcfile=pyproject.toml
+
+flake8:
+  stage: lint
+  script:
+    - flake8 app.py lightweight_qa.py utils/ --config=pyproject.toml
+
+pyupgrade:
+  stage: lint
+  script:
+    - pyupgrade --py311-plus app.py lightweight_qa.py utils/*.py
+
+mypy:
+  stage: type-check
+  script:
+    - mypy app.py lightweight_qa.py utils/ --config-file=pyproject.toml
+
+bandit:
+  stage: security
+  script:
+    - bandit -r app.py lightweight_qa.py utils/ --configfile=pyproject.toml
+
+vulture:
+  stage: quality
+  script:
+    - vulture app.py lightweight_qa.py utils/ --min-confidence 80
+
+semgrep:
+  stage: security
+  script:
+    - semgrep --config=auto --error .
+
+gitleaks:
+  stage: security
+  script:
+    - apt-get update && apt-get install -y git
+    - pip install gitleaks
+    - gitleaks detect --source . --no-git -v
+  allow_failure: true
+
+dependency-audit:
+  stage: security
+  script:
+    - pip-audit --strict
+
+pytest:
+  stage: test
+  script:
+    - pytest --cov=. --cov-report=term --cov-report=cobertura --cov-fail-under=80
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+build:
+  stage: build
+  script:
+    - echo "Build completed successfully"
+  only:
+    - main
