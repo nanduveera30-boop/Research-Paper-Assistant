@@ -1,3 +1,10 @@
-[specify]
-version = "1.0.0"
-project = "research-paper-assistant"
+{
+  "specify": {
+    "version": "1.0.0",
+    "project": "research-paper-assistant",
+    "language": "python",
+    "framework": "streamlit",
+    "scripts": "bash",
+    "initialized": true
+  }
+}
