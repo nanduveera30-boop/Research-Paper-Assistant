@@ -1,11 +1,11 @@
-﻿import hashlib
+import hashlib
 import os
 import streamlit as st
 
 from utils.multimedia import (
     create_multimedia_documents,
     create_text_document,
-    preview_multimedia
+    preview_multimedia,
 )
 from utils.pdf_loader import load_pdf, split_documents
 from utils.rag import create_vectorstore, get_answer
@@ -38,11 +38,7 @@ def make_upload_key(files):
     return hash_obj.hexdigest()
 
 
-st.set_page_config(
-    page_title="Research Paper Assistant",
-    page_icon="📄",
-    layout="wide"
-)
+st.set_page_config(page_title="Research Paper Assistant", page_icon="📄", layout="wide")
 
 st.markdown(
     """
@@ -107,39 +103,25 @@ if "vectorstore" not in st.session_state:
     st.session_state["uploaded_files"] = []
     st.session_state["pdf_path"] = None
 
-upload_tab, chat_tab = st.tabs(
-    [
-        "Upload + Summary",
-        "RAG Chat"
-    ]
-)
+upload_tab, chat_tab = st.tabs(["Upload + Summary", "RAG Chat"])
 
 # =====================================================
 # Upload Tab
 # =====================================================
 
 with upload_tab:
-
     st.subheader("Upload content")
 
     left, right = st.columns(2)
 
     with left:
-
-        uploaded_pdf = st.file_uploader(
-            "Upload PDF",
-            type=["pdf"],
-            key="pdf_upload"
-        )
+        uploaded_pdf = st.file_uploader("Upload PDF", type=["pdf"], key="pdf_upload")
 
         uploaded_text = st.file_uploader(
-            "Upload text file",
-            type=["txt"],
-            key="text_upload"
+            "Upload text file", type=["txt"], key="text_upload"
         )
 
     with right:
-
         uploaded_media = st.file_uploader(
             "Upload multimedia files",
             type=[
@@ -155,10 +137,10 @@ with upload_tab:
                 "mp4",
                 "mov",
                 "webm",
-                "avi"
+                "avi",
             ],
             accept_multiple_files=True,
-            key="media_upload"
+            key="media_upload",
         )
 
         st.info(
@@ -169,26 +151,19 @@ with upload_tab:
     index_button = st.button("Index uploaded content")
 
     if index_button:
-
         if not uploaded_pdf and not uploaded_text and not uploaded_media:
             st.warning("Upload at least one file before indexing.")
 
         else:
             try:
-
                 with st.spinner("Indexing your content..."):
-
                     documents = []
                     file_references = []
 
                     if uploaded_pdf is not None:
-
                         os.makedirs("data", exist_ok=True)
 
-                        pdf_path = os.path.join(
-                            "data",
-                            uploaded_pdf.name
-                        )
+                        pdf_path = os.path.join("data", uploaded_pdf.name)
 
                         st.session_state["pdf_path"] = pdf_path
 
@@ -200,29 +175,22 @@ with upload_tab:
                         file_references.append(uploaded_pdf)
 
                     if uploaded_text is not None:
-
                         documents.append(
                             create_text_document(
-                                uploaded_text.getvalue(),
-                                uploaded_text.name
+                                uploaded_text.getvalue(), uploaded_text.name
                             )
                         )
 
                         file_references.append(uploaded_text)
 
                     if uploaded_media:
-
-                        documents.extend(
-                            create_multimedia_documents(uploaded_media)
-                        )
+                        documents.extend(create_multimedia_documents(uploaded_media))
 
                         file_references.extend(uploaded_media)
 
                     chunks = split_documents(documents)
 
-                    st.session_state["vectorstore"] = (
-                        create_vectorstore(chunks)
-                    )
+                    st.session_state["vectorstore"] = create_vectorstore(chunks)
 
                     st.session_state["documents"] = documents
                     st.session_state["uploaded_files"] = file_references
@@ -234,29 +202,19 @@ with upload_tab:
                 st.exception(e)
 
     if st.session_state["vectorstore"] is not None:
-
         st.markdown("### Uploaded content preview")
 
         preview_cols = st.columns(2)
 
         for idx, file in enumerate(st.session_state["uploaded_files"]):
-
             with preview_cols[idx % 2]:
-
                 st.write(f"**{file.name}**")
 
-                preview_multimedia(
-                    file,
-                    st
-                )
+                preview_multimedia(file, st)
 
         if st.button("Generate summary"):
-
             paper_text = "\n".join(
-                [
-                    doc.page_content
-                    for doc in st.session_state["documents"]
-                ]
+                [doc.page_content for doc in st.session_state["documents"]]
             )
 
             with st.spinner("Generating summary..."):
@@ -270,95 +228,50 @@ with upload_tab:
 # =====================================================
 
 with chat_tab:
-
     st.subheader("Ask questions")
 
-    mode = st.radio(
-        "Choose QA Mode",
-        [
-            "RAG (FAISS)",
-            "PyMuPDF4LLM"
-        ]
-    )
+    mode = st.radio("Choose QA Mode", ["RAG (FAISS)", "PyMuPDF4LLM"])
 
     if st.session_state["vectorstore"] is None:
-
-        st.warning(
-            "Upload and index your content first "
-            "in the Upload + Summary tab."
-        )
+        st.warning("Upload and index your content first in the Upload + Summary tab.")
 
     else:
-
         question = st.text_input(
-            "Ask a question about your uploaded content",
-            key="chat_question"
+            "Ask a question about your uploaded content", key="chat_question"
         )
 
         if question:
-
             try:
-
                 with st.spinner("Generating answer..."):
-
                     if mode == "RAG (FAISS)":
-
-                        answer = get_answer(
-                            st.session_state["vectorstore"],
-                            question
-                        )
+                        answer = get_answer(st.session_state["vectorstore"], question)
 
                     else:
-
                         if not st.session_state["pdf_path"]:
-                            st.error(
-                                "Please upload a PDF first."
-                            )
+                            st.error("Please upload a PDF first.")
                             st.stop()
 
-                        answer = answer_pdf(
-                            st.session_state["pdf_path"],
-                            question
-                        )
+                        answer = answer_pdf(st.session_state["pdf_path"], question)
 
                 st.markdown("### Answer")
                 st.write(answer)
 
                 if mode == "RAG (FAISS)":
-
                     st.markdown("---")
                     st.markdown("#### Source snippets used")
 
-                    evidence = (
-                        st.session_state["vectorstore"]
-                        .similarity_search(
-                            question,
-                            k=4
-                        )
+                    evidence = st.session_state["vectorstore"].similarity_search(
+                        question, k=4
                     )
 
-                    for idx, doc in enumerate(
-                        evidence,
-                        start=1
-                    ):
+                    for idx, doc in enumerate(evidence, start=1):
+                        source = doc.metadata.get("source", "Unknown")
 
-                        source = doc.metadata.get(
-                            "source",
-                            "Unknown"
-                        )
+                        st.markdown(f"**{idx}. {source}**")
 
-                        st.markdown(
-                            f"**{idx}. {source}**"
-                        )
-
-                        st.write(
-                            doc.page_content
-                        )
+                        st.write(doc.page_content)
 
             except Exception as e:
-
-                st.error(
-                    f"Question answering failed: {e}"
-                )
+                st.error(f"Question answering failed: {e}")
 
                 st.exception(e)

@@ -5,7 +5,6 @@ llm = ChatOllama(model="llama3")
 
 
 def answer_pdf(pdf_path, question):
-
     markdown = pymupdf4llm.to_markdown(pdf_path)
 
     prompt = f"""

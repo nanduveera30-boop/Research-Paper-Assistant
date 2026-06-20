@@ -9,10 +9,7 @@ def load_pdf(pdf_path):
 
 
 def split_documents(documents):
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=2000,
-        chunk_overlap=200
-    )
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=200)
 
     chunks = text_splitter.split_documents(documents)
     return chunks

@@ -1,4 +1,4 @@
-﻿from langchain_core.documents.base import Document
+from langchain_core.documents.base import Document
 
 
 def create_text_document(file_bytes, filename):
@@ -20,11 +20,17 @@ def create_multimedia_documents(files):
         content_type = file.type or filename.lower().rsplit(".", 1)[-1]
         kind = "unknown"
 
-        if content_type.startswith("image") or filename.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".bmp")):
+        if content_type.startswith("image") or filename.lower().endswith(
+            (".png", ".jpg", ".jpeg", ".gif", ".bmp")
+        ):
             kind = "image"
-        elif content_type.startswith("audio") or filename.lower().endswith((".mp3", ".wav", ".ogg", ".m4a")):
+        elif content_type.startswith("audio") or filename.lower().endswith(
+            (".mp3", ".wav", ".ogg", ".m4a")
+        ):
             kind = "audio"
-        elif content_type.startswith("video") or filename.lower().endswith((".mp4", ".mov", ".webm", ".avi")):
+        elif content_type.startswith("video") or filename.lower().endswith(
+            (".mp4", ".mov", ".webm", ".avi")
+        ):
             kind = "video"
 
         metadata = {"source": filename, "type": kind}
@@ -55,15 +61,21 @@ def preview_multimedia(file, container):
     if isinstance(file_bytes, str):
         file_bytes = file_bytes.encode("utf-8")
 
-    if content_type.startswith("image") or filename.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".bmp")):
+    if content_type.startswith("image") or filename.lower().endswith(
+        (".png", ".jpg", ".jpeg", ".gif", ".bmp")
+    ):
         container.image(file_bytes, caption=filename, use_column_width=True)
         return "image"
 
-    if content_type.startswith("audio") or filename.lower().endswith((".mp3", ".wav", ".ogg", ".m4a")):
+    if content_type.startswith("audio") or filename.lower().endswith(
+        (".mp3", ".wav", ".ogg", ".m4a")
+    ):
         container.audio(file_bytes)
         return "audio"
 
-    if content_type.startswith("video") or filename.lower().endswith((".mp4", ".mov", ".webm", ".avi")):
+    if content_type.startswith("video") or filename.lower().endswith(
+        (".mp4", ".mov", ".webm", ".avi")
+    ):
         container.video(file_bytes)
         return "video"
 

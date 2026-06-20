@@ -24,7 +24,9 @@ def create_vectorstore(*args, **kwargs):
     elif len(args) == 2:
         chunks, cache_key = args
     else:
-        raise TypeError(f"create_vectorstore() takes 1 or 2 positional arguments but {len(args)} were given")
+        raise TypeError(
+            f"create_vectorstore() takes 1 or 2 positional arguments but {len(args)} were given"
+        )
 
     if "cache_key" in kwargs:
         cache_key = kwargs.get("cache_key")
@@ -40,10 +42,7 @@ def create_vectorstore(*args, **kwargs):
             except Exception:
                 pass
 
-    vectorstore = FAISS.from_documents(
-        chunks,
-        embeddings
-    )
+    vectorstore = FAISS.from_documents(chunks, embeddings)
 
     if cache_key:
         cache_path = _build_cache_dir(cache_key)
@@ -54,23 +53,18 @@ def create_vectorstore(*args, **kwargs):
 
 
 def get_answer(vectorstore, question):
-    docs = vectorstore.similarity_search(
-        question,
-        k=4
-    )
+    docs = vectorstore.similarity_search(question, k=4)
 
     context = "\n\n".join(
-        [f"Source: {doc.metadata.get('source', 'unknown')}\n{doc.page_content}" for doc in docs]
+        [
+            f"Source: {doc.metadata.get('source', 'unknown')}\n{doc.page_content}"
+            for doc in docs
+        ]
     )
 
-    llm = ChatOllama(
-        model="llama3"
-    )
+    llm = ChatOllama(model="llama3")
 
-    prompt = QA_PROMPT.format(
-        context=context,
-        question=question
-    )
+    prompt = QA_PROMPT.format(context=context, question=question)
 
     response = llm.invoke(prompt)
     return response.content.strip()

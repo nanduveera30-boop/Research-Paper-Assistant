@@ -4,9 +4,7 @@ from utils.prompts import SUMMARY_PROMPT
 
 
 def generate_summary(text):
-    llm = ChatOllama(
-        model="llama3"
-    )
+    llm = ChatOllama(model="llama3")
 
     prompt = SUMMARY_PROMPT + "\n\nResearch Paper:\n" + text[:12000]
     response = llm.invoke(prompt)
