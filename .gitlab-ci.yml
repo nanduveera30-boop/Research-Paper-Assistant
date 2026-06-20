@@ -19,12 +19,18 @@ before_script:
   - pre-commit install
 
 stages:
+  - format
   - lint
   - type-check
   - security
   - quality
   - test
   - build
+
+ruff-format:
+  stage: format
+  script:
+    - ruff format --check .
 
 ruff-lint:
   stage: lint
@@ -33,11 +39,6 @@ ruff-lint:
   artifacts:
     reports:
       codequality: gl-codequality.json
-
-ruff-format:
-  stage: lint
-  script:
-    - ruff format --check .
 
 pylint:
   stage: lint
@@ -73,6 +74,15 @@ semgrep:
   stage: security
   script:
     - semgrep --config=auto --error .
+
+git-cliff:
+  stage: build
+  script:
+    - pip install git-cliff
+    - git-cliff --unreleased --strip=header --output=CHANGELOG.md
+  only:
+    - tags
+  allow_failure: true
 
 gitleaks:
   stage: security
