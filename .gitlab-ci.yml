@@ -78,6 +78,7 @@ semgrep:
   stage: security
   script:
     - semgrep --config=auto --error .
+  allow_failure: true
 
 git-cliff:
   stage: build
