@@ -9,4 +9,7 @@ def generate_summary(text):
     prompt = SUMMARY_PROMPT + "\n\nResearch Paper:\n" + text[:12000]
     response = llm.invoke(prompt)
 
-    return response.content.strip()
+    content = response.content
+    if isinstance(content, str):
+        return content.strip()
+    return str(content).strip()

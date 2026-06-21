@@ -67,4 +67,7 @@ def get_answer(vectorstore, question):
     prompt = QA_PROMPT.format(context=context, question=question)
 
     response = llm.invoke(prompt)
-    return response.content.strip()
+    content = response.content
+    if isinstance(content, str):
+        return content.strip()
+    return str(content).strip()
