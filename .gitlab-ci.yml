@@ -48,7 +48,7 @@ pylint:
 flake8:
   stage: lint
   script:
-    - flake8 app.py lightweight_qa.py utils/ --config=pyproject.toml
+    - flake8 app.py lightweight_qa.py utils/
 
 pyupgrade:
   stage: lint
