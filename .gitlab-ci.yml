@@ -16,7 +16,6 @@ before_script:
   - pip install -r requirements.txt
   - pip install pylint flake8 bandit vulture semgrep pyupgrade pip-audit pytest pytest-cov
   - pip install pre-commit
-  - pre-commit install
 
 stages:
   - format
@@ -79,8 +78,9 @@ semgrep:
 git-cliff:
   stage: build
   script:
-    - pip install git-cliff
-    - git-cliff --unreleased --strip=header --output=CHANGELOG.md
+    - apt-get update && apt-get install -y curl
+    - curl -sL "https://github.com/orhun/git-cliff/releases/download/v2.8.0/git-cliff-2.8.0-x86_64-unknown-linux-gnu.tar.gz" | tar -xz -C /tmp
+    - /tmp/git-cliff-2.8.0/git-cliff --unreleased --strip=header --output=CHANGELOG.md
   only:
     - tags
   allow_failure: true
@@ -88,8 +88,8 @@ git-cliff:
 gitleaks:
   stage: security
   script:
-    - apt-get update && apt-get install -y git
-    - pip install gitleaks
+    - apt-get update && apt-get install -y git curl
+    - curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz" | tar -xz -C /usr/local/bin gitleaks
     - gitleaks detect --source . --no-git -v
   allow_failure: true
 
