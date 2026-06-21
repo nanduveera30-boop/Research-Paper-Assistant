@@ -1,12 +1,12 @@
 def test_prompts_content():
-    from utils.prompts import RAG_PROMPT, SUMMARIZER_PROMPT
+    from utils.prompts import QA_PROMPT, SUMMARY_PROMPT
 
-    assert RAG_PROMPT is not None
-    assert SUMMARIZER_PROMPT is not None
-    assert "question" in RAG_PROMPT.lower() or "context" in RAG_PROMPT.lower()
+    assert QA_PROMPT is not None
+    assert SUMMARY_PROMPT is not None
+    assert "question" in QA_PROMPT.lower() or "context" in QA_PROMPT.lower()
     assert (
-        "summary" in SUMMARIZER_PROMPT.lower()
-        or "summarize" in SUMMARIZER_PROMPT.lower()
+        "summary" in SUMMARY_PROMPT.lower()
+        or "summarize" in SUMMARY_PROMPT.lower()
     )
 
 

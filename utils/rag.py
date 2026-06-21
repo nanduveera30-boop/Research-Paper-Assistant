@@ -1,7 +1,7 @@
 import os
 
 from langchain_community.vectorstores import FAISS
-from langchain_ollama import OllamaEmbeddings, ChatOllama
+from langchain_ollama import ChatOllama, OllamaEmbeddings
 
 from utils.prompts import QA_PROMPT
 

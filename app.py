@@ -1,7 +1,9 @@
 import hashlib
 import os
+
 import streamlit as st
 
+from lightweight_qa import answer_pdf
 from utils.multimedia import (
     create_multimedia_documents,
     create_text_document,
@@ -10,7 +12,6 @@ from utils.multimedia import (
 from utils.pdf_loader import load_pdf, split_documents
 from utils.rag import create_vectorstore, get_answer
 from utils.summarizer import generate_summary
-from lightweight_qa import answer_pdf
 
 
 def make_upload_key(files):

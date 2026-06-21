@@ -3,7 +3,7 @@ def test_basic():
 
 
 def test_imports():
-    from utils import pdf_loader, rag, summarizer, multimedia, prompts
+    from utils import multimedia, pdf_loader, prompts, rag, summarizer
 
     assert pdf_loader is not None
     assert rag is not None
