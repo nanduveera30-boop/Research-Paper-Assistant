@@ -4,10 +4,7 @@ def test_prompts_content():
     assert QA_PROMPT is not None
     assert SUMMARY_PROMPT is not None
     assert "question" in QA_PROMPT.lower() or "context" in QA_PROMPT.lower()
-    assert (
-        "summary" in SUMMARY_PROMPT.lower()
-        or "summarize" in SUMMARY_PROMPT.lower()
-    )
+    assert "summary" in SUMMARY_PROMPT.lower() or "summarize" in SUMMARY_PROMPT.lower()
 
 
 def test_multimedia_imports():
