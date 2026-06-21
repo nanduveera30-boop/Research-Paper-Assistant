@@ -13,7 +13,9 @@ cache:
 
 before_script:
   - apt-get update -qq && apt-get install -y -qq git
-  - git clone https://gitlab-ci-token:${CI_JOB_TOKEN}@code.swecha.org/${CI_PROJECT_PATH}.git .
+  - git init
+  - git remote add origin https://gitlab-ci-token:${CI_JOB_TOKEN}@code.swecha.org/${CI_PROJECT_PATH}.git
+  - git fetch origin ${CI_COMMIT_REF_NAME} --depth=20
   - git checkout ${CI_COMMIT_SHA}
   - python --version
   - pip install --upgrade pip
