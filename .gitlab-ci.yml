@@ -13,6 +13,7 @@ cache:
 
 before_script:
   - apt-get update -qq && apt-get install -y -qq git
+  - echo "172.67.182.128 code.swecha.org" >> /etc/hosts
   - git init
   - git remote add origin https://gitlab-ci-token:${CI_JOB_TOKEN}@code.swecha.org/${CI_PROJECT_PATH}.git
   - git fetch origin ${CI_COMMIT_REF_NAME} --depth=20
