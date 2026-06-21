@@ -1,7 +1,6 @@
 image: python:3.11-slim
 
 variables:
-  GIT_STRATEGY: none
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   PRE_COMMIT_HOME: "$CI_PROJECT_DIR/.cache/pre-commit"
 
@@ -12,12 +11,9 @@ cache:
     - venv/
 
 before_script:
-  - apt-get update -qq && apt-get install -y -qq git
-  - echo "172.67.182.128 code.swecha.org" >> /etc/hosts
-  - git init
-  - git remote add origin https://gitlab-ci-token:${CI_JOB_TOKEN}@code.swecha.org/${CI_PROJECT_PATH}.git
-  - git fetch origin ${CI_COMMIT_REF_NAME} --depth=20
-  - git checkout ${CI_COMMIT_SHA}
+  - echo "151.101.192.223 pypi.org" >> /etc/hosts
+  - echo "151.101.192.223 files.pythonhosted.org" >> /etc/hosts
+  - echo "167.82.58.132 deb.debian.org" >> /etc/hosts
   - python --version
   - pip install --upgrade pip
   - pip install -r requirements.txt
